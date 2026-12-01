@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>Calendar Settings</title>
+<style>
+	:root {
+		--bg: #0f1215; --card: #191d22; --line: #2a3038; --text: #e8eaed; --muted: #9aa3ad;
+		--accent: #4f8cff; --ok: #3fb950; --bad: #f85149; --radius: 12px;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-bottom: 96px; }
+	header { position: sticky; top: 0; z-index: 5; background: rgba(15,18,21,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+	header h1 { font-size: 18px; margin: 0; flex: 1; }
+	main { max-width: 720px; margin: 0 auto; padding: 16px; }
+	h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 4px 10px; }
+	.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+	.cal-head { display: flex; align-items: center; gap: 10px; }
+	.cal-head input[type=text] { flex: 1; font-weight: 600; }
+	label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+	input[type=text], input[type=url], input[type=number], input[type=password], select, textarea {
+		width: 100%; background: #0c0f12; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 16px;
+	}
+	input[type=color] { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; padding: 0; background: none; flex-shrink: 0; overflow: hidden; }
+	input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+	input[type=color]::-webkit-color-swatch { border: none; border-radius: 50%; }
+	.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+	.row > * { flex: 1; min-width: 120px; }
+	button { font: inherit; border: 1px solid var(--line); background: #232931; color: var(--text); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+	button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+	button.danger { color: var(--bad); }
+	button:disabled { opacity: .5; }
+	.toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+	.toggle:first-child { border-top: none; }
+	.switch { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
+	.switch input { opacity: 0; width: 0; height: 0; }
+	.switch span { position: absolute; inset: 0; background: #3a414b; border-radius: 28px; transition: .2s; }
+	.switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+	.switch input:checked + span { background: var(--accent); }
+	.switch input:checked + span::before { transform: translateX(18px); }
+	.help { font-size: 13px; color: var(--muted); background: #12161a; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+	.status { font-size: 13px; margin-top: 8px; }
+	.status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+	.actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+	.savebar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(15,18,21,.95); border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 10px; justify-content: center; }
+	.savebar button { flex: 1; max-width: 340px; padding: 14px; }
+	.toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #2d333b; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; }
+	.toast.show { opacity: 1; }
+	.empty { color: var(--muted); text-align: center; padding: 24px; }
+	details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 10px; }
+	#pinGate { display: none; }
+	.urls { font-size: 13px; color: var(--muted); word-break: break-all; }
+</style>
+</head>
+<body>
+<header>
+	<h1>📅 Calendar Settings</h1>
+	<button id="refreshBtn" title="Refresh the display now">↻</button>
+</header>
+
+<main>
+	<section id="pinGate" class="card">
+		<label for="pinInput">Enter PIN</label>
+		<div class="row">
+			<input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password">
+			<button class="primary" id="pinGo" style="flex:0">Unlock</button>
+		</div>
+	</section>
+
+	<div id="app" hidden>
+		<h2>Calendars</h2>
+		<div id="calList"></div>
+		<button id="addCal" style="width:100%">＋ Add calendar</button>
+
+		<h2>Display</h2>
+		<div class="card">
+			<label for="title">Heading (optional)</label>
+			<input id="title" type="text" maxlength="60" placeholder="e.g. Family Calendar">
+			<label for="view">Layout</label>
+			<select id="view">
+				<option value="days1">Today only (1 day)</option>
+				<option value="days2">2 days</option>
+				<option value="days3">3 days</option>
+				<option value="days5">5 days</option>
+				<option value="days7">7 days (one week)</option>
+				<option value="days14">14 days (two weeks)</option>
+				<option value="month">Month</option>
+				<option value="agenda">Upcoming list only</option>
+			</select>
+			<div class="row">
+				<div><label for="daysAhead" id="aheadLabel">Upcoming days</label><select id="daysAhead"></select></div>
+				<div><label for="maxEvents">Max events (Upcoming list only)</label><input id="maxEvents" type="number" min="1" max="100"></div>
+			</div>
+			<div class="row">
+				<div><label for="maxEventsPerDayCell">Events per day (month, 14 days)</label><input id="maxEventsPerDayCell" type="number" min="1" max="10"></div>
+				<div><label for="updateInterval">Refresh every (minutes)</label><input id="updateInterval" type="number" min="1" max="1440"></div>
+			</div>
+			<label for="timeFormat">Clock</label>
+			<select id="timeFormat"><option value="12">12-hour (3:30 PM)</option><option value="24">24-hour (15:30)</option></select>
+			<label for="excludeKeywords">Hide events containing (comma separated)</label>
+			<input id="excludeKeywords" type="text" placeholder="e.g. Busy, Tentative">
+			<label for="showSettingsLink">Settings link on screen</label>
+			<select id="showSettingsLink">
+				<option value="qr">QR code + address</option>
+				<option value="text">Address only</option>
+				<option value="none">Hidden</option>
+			</select>
+		</div>
+		<div class="card">
+			<div class="toggle"><span>Week starts on Monday</span><label class="switch"><input id="weekStartsOnMonday" type="checkbox"><span></span></label></div>
+			<div class="toggle"><span>Show colour legend</span><label class="switch"><input id="showLegend" type="checkbox"><span></span></label></div>
+			<div class="toggle"><span>Show locations</span><label class="switch"><input id="showLocation" type="checkbox"><span></span></label></div>
+			<div class="toggle"><span>Show end times</span><label class="switch"><input id="showEndTime" type="checkbox"><span></span></label></div>
+		</div>
+
+		<!-- Screen size (MMM-ScreenSize) and Weather & news (MMM-HomeInfo) cards are added here -->
+		<div id="extra-cards"></div>
+
+		<h2>Security</h2>
+		<div class="card">
+			<div id="pinState" class="status"></div>
+			<label for="newPin">New PIN (4–10 digits, blank to remove)</label>
+			<div class="row">
+				<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password">
+				<button id="setPin" style="flex:0">Set</button>
+			</div>
+			<div class="help">Your calendar links are private. Anyone on your Wi-Fi can open this page, so set a PIN if other people share your network.</div>
+		</div>
+
+		<h2>Open this page from</h2>
+		<div class="card urls" id="urls"></div>
+	</div>
+</main>
+
+<div class="savebar" id="savebar" hidden><button class="primary" id="saveBtn">Save &amp; update display</button></div>
+<div class="toast" id="toast"></div>
+
+<template id="calTpl">
+	<div class="card cal">
+		<div class="cal-head">
+			<input type="color" class="c-color">
+			<input type="text" class="c-name" placeholder="Name (e.g. Mom's Gmail)" maxlength="60">
+			<label class="switch" title="Show on display"><input type="checkbox" class="c-enabled"><span></span></label>
+		</div>
+		<label>Service</label>
+		<select class="c-provider">
+			<option value="google">Gmail / Google Calendar</option>
+			<option value="yahoo">Yahoo Calendar</option>
+			<option value="outlook">Outlook / Hotmail / Microsoft 365</option>
+			<option value="icloud">iCloud (Apple)</option>
+			<option value="other">Other (any iCal / ICS link)</option>
+		</select>
+		<div class="help c-help"></div>
+		<label>Calendar link (iCal / ICS)</label>
+		<input type="url" class="c-url" placeholder="https://… or webcal://…" autocapitalize="off" autocorrect="off" spellcheck="false">
+		<details>
+			<summary>More options</summary>
+			<label>Symbol instead of dot (optional emoji)</label>
+			<input type="text" class="c-symbol" maxlength="4" placeholder="e.g. 🏈">
+			<label>Hide events containing (comma separated)</label>
+			<input type="text" class="c-exclude">
+			<div class="row">
+				<div><label>Username (rarely needed)</label><input type="text" class="c-user" autocomplete="off"></div>
+				<div><label>Password</label><input type="password" class="c-pass" autocomplete="off"></div>
+			</div>
+		</details>
+		<div class="status c-status"></div>
+		<div class="actions">
+			<button class="c-test">Test link</button>
+			<button class="c-up">↑</button><button class="c-down">↓</button>
+			<button class="danger c-del" style="margin-left:auto">Remove</button>
+		</div>
+	</div>
+</template>
+
+<script>
+const PROVIDERS = {
+	google: { color: "#4285F4", help: "On a computer: Google Calendar → ⚙ Settings → pick the calendar under “Settings for my calendars” → Integrate calendar → copy <b>Secret address in iCal format</b>.", match: /google\.com/ },
+	yahoo: { color: "#7B1FA2", help: "Yahoo Calendar on the web → hover the calendar → ⌄ menu → Share → View only → copy the <b>ICS</b> link.", match: /yahoo\.com/ },
+	outlook: { color: "#0078D4", help: "Outlook on the web → ⚙ Settings → Calendar → Shared calendars → Publish a calendar → “Can view all details” → Publish → copy the <b>ICS</b> link.", match: /outlook\.|office365|live\.com/ },
+	icloud: { color: "#FF9500", help: "iPhone Calendar app → Calendars → ⓘ next to the calendar → turn on <b>Public Calendar</b> → Share Link. webcal:// links are fine.", match: /icloud\.com/ },
+	other: { color: "#43A047", help: "Any service with an iCal/ICS “subscribe” or “export” link works (Proton, Fastmail, school, sports teams, holidays…).", match: /./ }
+};
+const DISPLAY_FIELDS = ["title", "view", "daysAhead", "maxEvents", "maxEventsPerDayCell", "updateInterval", "timeFormat", "excludeKeywords", "showSettingsLink", "weekStartsOnMonday", "showLegend", "showLocation", "showEndTime"];
+const $ = (s, r = document) => r.querySelector(s);
+let pin = sessionStorage.getItem("mmcPin") || "";
+let state = null;
+let dirty = false;
+
+function toast(msg, ms = 2500) {
+	const t = $("#toast"); t.innerHTML = msg; t.classList.add("show");
+	clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), ms);
+}
+async function api(path, opts = {}) {
+	const res = await fetch("/mmc/api/" + path, { ...opts, headers: { "Content-Type": "application/json", "X-MMC-PIN": pin, ...(opts.headers || {}) } });
+	if (res.status === 429) { const d = await res.json().catch(() => ({})); showGate(d.error || "Too many wrong PINs. Try again later."); throw new Error(d.error || "Locked"); }
+	if (res.status === 401) { const d = await res.json().catch(() => ({})); showGate(d.left ? `Wrong PIN – ${d.left} ${d.left === 1 ? "try" : "tries"} left before a 15-minute lockout` : null); throw new Error("PIN required"); }
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) throw new Error(data.error || "Request failed");
+	return data;
+}
+function showGate(msg) {
+	$("#pinGate").style.display = "block"; $("#app").hidden = true; $("#savebar").hidden = true;
+	if (msg) toast(esc(msg), 5000); else if (pin) toast("Wrong PIN"); pin = ""; sessionStorage.removeItem("mmcPin"); $("#pinInput").focus();
+}
+function guessProvider(url) {
+	for (const [k, p] of Object.entries(PROVIDERS)) if (k !== "other" && p.match.test(url || "")) return k;
+	return url ? "other" : "google";
+}
+function markDirty() { dirty = true; $("#saveBtn").textContent = "Save & update display •"; }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function addCalCard(c = {}) {
+	const node = $("#calTpl").content.firstElementChild.cloneNode(true);
+	node.dataset.id = c.id || "";
+	const prov = guessProvider(c.url);
+	$(".c-provider", node).value = prov;
+	$(".c-help", node).innerHTML = PROVIDERS[prov].help;
+	$(".c-color", node).value = c.color || PROVIDERS[prov].color;
+	$(".c-name", node).value = c.name || "";
+	$(".c-url", node).value = c.url || "";
+	$(".c-enabled", node).checked = c.enabled !== false;
+	$(".c-symbol", node).value = c.symbol || "";
+	$(".c-exclude", node).value = (c.excludeKeywords || []).join(", ");
+	$(".c-user", node).value = (c.auth && c.auth.user) || "";
+	$(".c-pass", node).value = "";
+	if (c.auth && c.auth.passSet) {
+		node.dataset.passSet = "1";
+		$(".c-pass", node).placeholder = "Saved – leave empty to keep it";
+	}
+	const st = state && state.status && c.id && state.status[c.id];
+	if (st) setStatus(node, st.ok, st.ok ? `✓ Last update: ${st.count} events` : `✕ ${st.error}`);
+
+	$(".c-provider", node).onchange = (e) => {
+		const p = PROVIDERS[e.target.value];
+		$(".c-help", node).innerHTML = p.help;
+		if (!c.color) $(".c-color", node).value = p.color;
+		markDirty();
+	};
+	$(".c-url", node).addEventListener("change", (e) => {
+		const p = guessProvider(e.target.value);
+		$(".c-provider", node).value = p; $(".c-help", node).innerHTML = PROVIDERS[p].help;
+	});
+	$(".c-del", node).onclick = () => { if (confirm(`Remove “${$(".c-name", node).value || "this calendar"}”?`)) { node.remove(); markDirty(); renderEmpty(); } };
+	$(".c-up", node).onclick = () => { node.previousElementSibling && node.parentNode.insertBefore(node, node.previousElementSibling); markDirty(); };
+	$(".c-down", node).onclick = () => { node.nextElementSibling && node.parentNode.insertBefore(node.nextElementSibling, node); markDirty(); };
+	$(".c-test", node).onclick = async (e) => {
+		const cal = readCard(node);
+		if (!cal.url) return setStatus(node, false, "Paste a link first");
+		e.target.disabled = true; setStatus(node, null, "Testing…");
+		try {
+			const r = await api("test", { method: "POST", body: JSON.stringify(cal) });
+			if (r.ok) {
+				const next = r.sample.map((s) => `${esc(s.title)} (${new Date(s.start).toLocaleDateString(undefined, { month: "short", day: "numeric" })})`).join(", ");
+				setStatus(node, true, `✓ Works – ${r.count} events in the next 60 days${next ? ". Next: " + next : ""}`, true);
+			} else setStatus(node, false, `✕ ${r.error}`);
+		} catch (err) { setStatus(node, false, `✕ ${err.message}`); }
+		e.target.disabled = false;
+	};
+	node.addEventListener("input", markDirty);
+	$("#calList").appendChild(node);
+	renderEmpty();
+	return node;
+}
+function setStatus(node, ok, msg, html) {
+	const s = $(".c-status", node);
+	s.className = "status c-status" + (ok === true ? " ok" : ok === false ? " bad" : "");
+	s[html ? "innerHTML" : "textContent"] = msg;
+}
+function renderEmpty() {
+	const list = $("#calList");
+	const empty = $(".empty", list);
+	if (!list.querySelector(".cal") && !empty) list.insertAdjacentHTML("afterbegin", '<div class="card empty">No calendars yet – tap “Add calendar”.</div>');
+	if (list.querySelector(".cal") && empty) empty.remove();
+}
+function readCard(node) {
+	const cal = {
+		id: node.dataset.id || undefined,
+		name: $(".c-name", node).value.trim(),
+		url: $(".c-url", node).value.trim(),
+		color: $(".c-color", node).value,
+		enabled: $(".c-enabled", node).checked,
+		symbol: $(".c-symbol", node).value.trim(),
+		excludeKeywords: $(".c-exclude", node).value.split(",").map((s) => s.trim()).filter(Boolean)
+	};
+	const user = $(".c-user", node).value.trim();
+	if (user) {
+		const pass = $(".c-pass", node).value;
+		cal.auth = { user, pass, keepPass: !pass && node.dataset.passSet === "1" };
+	}
+	return cal;
+}
+
+function fillDisplay(d) {
+	for (const k of DISPLAY_FIELDS) {
+		const el = $("#" + k); if (!el || d[k] === undefined) continue;
+		if (el.type === "checkbox") el.checked = !!d[k];
+		else if (k === "excludeKeywords") el.value = (d[k] || []).join(", ");
+		else if (k === "updateInterval") el.value = Math.round(d[k] / 60);
+		else el.value = d[k];
+	}
+	// settings saved before 2026-11-29: "both" = month, "week" = 7 days; listDays was the upcoming length
+	$("#view").value = { both: "month", week: "days7" }[d.view] || d.view;
+	aheadLimits(d.listDays || d.daysAhead);
+}
+// Upcoming days allowed per layout: up to one week in total for 1-5 days, 1-7 for a week, two weeks and the
+// month (0 = none); "Upcoming list only" covers 1-365 days (2026-11-29)
+function aheadRange(view) {
+	const n = { days1: 1, days2: 2, days3: 3, days5: 5, days7: 7, days14: 14 }[view];
+	if (view === "agenda") return [1, 365];
+	return [0, n && n < 7 ? 7 - n : 7];
+}
+// the box is a drop-down: "None" and 1..max for the day layouts and Month; common lengths for the list
+const AGENDA_DAYS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 90, 180, 365];
+function aheadLimits(want) {
+	const view = $("#view").value, [lo, hi] = aheadRange(view), el = $("#daysAhead");
+	let v = parseInt(want ?? el.dataset.v ?? el.value, 10);
+	v = Number.isNaN(v) ? Math.min(hi, 7) : Math.min(hi, Math.max(lo, v));
+	const list = view === "agenda" ? [...new Set([...AGENDA_DAYS, v])].sort((a, b) => a - b)
+		: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+	el.innerHTML = list.map((n) => `<option value="${n}">${n === 0 ? "None" : n === 1 ? "1 day" : n + " days"}</option>`).join("");
+	el.value = String(v); el.dataset.v = String(v);
+	$("#aheadLabel").textContent = view === "agenda" ? "Days in the list" : "Upcoming days after the layout";
+}
+$("#view").addEventListener("change", () => aheadLimits());
+$("#daysAhead").addEventListener("change", (e) => { e.target.dataset.v = e.target.value; });
+function readDisplay() {
+	const d = {};
+	for (const k of DISPLAY_FIELDS) {
+		const el = $("#" + k);
+		if (el.type === "checkbox") d[k] = el.checked;
+		else if (k === "excludeKeywords") d[k] = el.value.split(",").map((s) => s.trim()).filter(Boolean);
+		else if (k === "updateInterval") d[k] = Math.max(1, parseInt(el.value, 10) || 5) * 60;
+		else if (el.type === "number" || k === "timeFormat") d[k] = parseInt(el.value, 10);
+		else d[k] = el.value;
+	}
+	d.daysAhead = parseInt($("#daysAhead").value, 10);
+	const [lo, hi] = aheadRange(d.view);
+	d.daysAhead = Math.min(hi, Math.max(lo, Number.isNaN(d.daysAhead) ? lo : d.daysAhead));
+	d.listDays = 0;   // no longer used
+	return d;
+}
+
+async function load() {
+	try { state = await api("state"); } catch { return; }
+	$("#pinGate").style.display = "none"; $("#app").hidden = false; $("#savebar").hidden = false;
+	$("#calList").innerHTML = "";
+	state.calendars.forEach((c) => addCalCard(c));
+	renderEmpty();
+	fillDisplay(state.display);
+	$("#pinState").textContent = state.pinSet ? "🔒 PIN is set" : "🔓 No PIN set";
+	$("#urls").innerHTML = state.urls.map((u) => `<div><a href="${esc(u)}" style="color:var(--accent)">${esc(u)}</a></div>`).join("");
+	dirty = false; $("#saveBtn").textContent = "Save & update display";
+}
+
+$("#addCal").onclick = () => { const n = addCalCard({}); $(".c-name", n).focus(); n.scrollIntoView({ behavior: "smooth", block: "center" }); markDirty(); };
+$("#saveBtn").onclick = async () => {
+	const calendars = [...document.querySelectorAll("#calList .cal")].map(readCard);
+	$("#saveBtn").disabled = true;
+	try {
+		await api("state", { method: "PUT", body: JSON.stringify({ calendars, display: readDisplay() }) });
+		toast("✓ Saved – the display is updating");
+		setTimeout(load, 4000);
+	} catch (err) { toast("✕ " + esc(err.message), 4000); }
+	$("#saveBtn").disabled = false;
+};
+$("#refreshBtn").onclick = async () => { try { await api("refresh", { method: "POST" }); toast("Refreshing calendars…"); setTimeout(load, 4000); } catch {} };
+$("#setPin").onclick = async () => {
+	const newPin = $("#newPin").value.trim();
+	try {
+		const r = await api("pin", { method: "POST", body: JSON.stringify({ pin: newPin }) });
+		pin = newPin; newPin ? sessionStorage.setItem("mmcPin", pin) : sessionStorage.removeItem("mmcPin");
+		$("#newPin").value = ""; $("#pinState").textContent = r.pinSet ? "🔒 PIN is set" : "🔓 No PIN set";
+		toast(r.pinSet ? "PIN set" : "PIN removed");
+	} catch (err) { toast("✕ " + esc(err.message)); }
+};
+$("#pinGo").onclick = () => { pin = $("#pinInput").value.trim(); sessionStorage.setItem("mmcPin", pin); load(); };
+$("#pinInput").addEventListener("keydown", (e) => e.key === "Enter" && $("#pinGo").click());
+document.addEventListener("change", (e) => { if (e.target.closest("#app")) markDirty(); });
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+load();
+</script>
+<script src="/mmc/screen/card.js" defer></script>
+<script src="/mmc/info/card.js" defer></script>
+</body>
+</html>

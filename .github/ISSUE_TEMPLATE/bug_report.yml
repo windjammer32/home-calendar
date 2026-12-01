@@ -1,0 +1,44 @@
+name: Bug report
+description: Something isn't working the way it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Please don't paste real calendar links, PINs or screenshots of a real calendar.**
+        Security problems go through private reporting instead (Security tab → Report a vulnerability).
+  - type: input
+    id: version
+    attributes:
+      label: Home Calendar version
+      description: Output of `magic-calendar version`
+      placeholder: "Home Calendar 2.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: pi
+    attributes:
+      label: Raspberry Pi model
+      options: ["Raspberry Pi 5", "Raspberry Pi 4", "Something else"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The last 50 lines of `cd ~/magic-calendar && docker compose logs --tail=50`. Check them for private links first.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I've removed calendar links, PINs and personal details from this report.
+          required: true

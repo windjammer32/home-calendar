@@ -1,0 +1,10 @@
+{
+  "name": "mmm-homeinfo",
+  "version": "2.2.0",
+  "description": "Weather (Open-Meteo, no key) and local news (RSS/Atom) for the Home Calendar, set up from the phone page",
+  "main": "MMM-HomeInfo.js",
+  "license": "MIT",
+  "dependencies": {
+    "sax": "^1.4.1"
+  }
+}

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# magic-calendar – manage the Home Calendar container (Home Calendar 2.2.0)
+MC_DIR="$HOME/magic-calendar"
+cd "$MC_DIR" 2>/dev/null || { echo "Home Calendar not found in $MC_DIR"; exit 1; }
+# use Docker directly when this user may (docker group); otherwise through sudo
+if docker info >/dev/null 2>&1; then DC="docker compose"; else DC="sudo docker compose"; fi
+URL="http://$(hostname -I | awk '{print $1}'):8080/mmc"
+
+case "${1:-help}" in
+	status)  $DC ps; echo; echo "Settings: $URL" ;;
+	version)
+		echo "Home Calendar $(cat "$MC_DIR/VERSION" 2>/dev/null || echo "(unknown)")"
+		$DC exec -T magic-calendar sh -c 'echo "running: Home Calendar $(cat /opt/magic_mirror/HOME_CALENDAR_VERSION 2>/dev/null || echo "older than 2.1.0"), MagicMirror² $(node -p "require(\"/opt/magic_mirror/package.json\").version")"' 2>/dev/null ;;
+	logs)    $DC logs -f --tail=100 ;;
+	start)   $DC up -d ;;
+	stop)    $DC stop ;;
+	restart) $DC restart ;;
+	update|rebuild)
+		# rebuilds the same Home Calendar version (MagicMirror² stays at the release pinned in .env);
+		# to move to a new Home Calendar version, run that version's upgrade.sh
+		$DC build --pull --no-cache && $DC up -d && echo "Rebuilt." ;;
+	url)     echo "$URL"; command -v qrencode >/dev/null && qrencode -t ansiutf8 "$URL" ;;
+	backup)
+		f="$HOME/magic-calendar-backup-$(date +%Y%m%d-%H%M).tar.gz"
+		sudo tar -czf "$f" -C "$MC_DIR" data config .env && sudo chown "$USER" "$f" && echo "Saved $f" ;;
+	restore)
+		[ -f "$2" ] || { echo "Usage: magic-calendar restore <backup.tar.gz>"; exit 1; }
+		sudo tar -xzf "$2" -C "$MC_DIR" && sudo chown -R 1000:1000 "$MC_DIR/data" && $DC restart && echo "Restored." ;;
+	reset-pin)
+		sudo python3 - "$MC_DIR/data/settings.json" <<'EOF'
+import json, sys
+p = sys.argv[1]
+try: s = json.load(open(p))
+except Exception: s = {}
+s["pin"] = None
+json.dump(s, open(p, "w"), indent="\t")
+print("PIN removed.")
+EOF
+		;;
+	kiosk-off) rm -f "$HOME/.config/autostart/magic-calendar.desktop"; pkill -f magic-calendar-chromium; echo "Kiosk disabled." ;;
+	kiosk-on)
+		mkdir -p "$HOME/.config/autostart"
+		printf "[Desktop Entry]\nType=Application\nName=Home Calendar\nExec=%s/kiosk/kiosk.sh\n" "$MC_DIR" > "$HOME/.config/autostart/magic-calendar.desktop"
+		echo "Kiosk enabled (starts at next login)." ;;
+	uninstall)
+		read -rp "Remove the container and image (your data folder is kept)? [y/N] " a
+		[ "$a" = y ] || exit 0
+		$DC down --rmi local; rm -f "$HOME/.config/autostart/magic-calendar.desktop"
+		sudo rm -f /usr/local/bin/magic-calendar
+		echo "Removed. Your calendars are still in $MC_DIR/data" ;;
+	*)
+		cat <<EOF
+magic-calendar <command>
+  status      container state + settings link
+  version     installed and running Home Calendar / MagicMirror² versions
+  logs        follow live logs (Ctrl-C to quit)
+  start|stop|restart
+  update      rebuild the image (same versions) and restart
+  url         show the settings link + QR code
+  backup      save calendars, settings, weather & news to a .tar.gz in your home folder
+  restore F   restore from a backup file
+  reset-pin   remove a forgotten settings PIN
+  kiosk-on|kiosk-off   enable/disable the full-screen display
+  uninstall
+EOF
+		;;
+esac

@@ -1,0 +1,10 @@
+{
+  "name": "mmm-multicalendar",
+  "version": "2.2.0",
+  "description": "Multi-platform (Google, Yahoo, Outlook, iCloud, ICS) calendar with phone settings page for MagicMirror²",
+  "main": "MMM-MultiCalendar.js",
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

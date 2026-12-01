@@ -1,0 +1,64 @@
+.mmc { text-align: left; max-width: 100%; }
+.mmc-title { margin: 4px 0 8px; letter-spacing: 0.5px; }
+
+/* Month grid */
+.mmc-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mmc-grid th { text-align: center; padding: 4px 0; text-transform: uppercase; }
+.mmc-cell { vertical-align: top; height: 92px; padding: 3px; border: 1px solid #333; overflow: hidden; }
+.mmc-cell.other { opacity: 0.35; }
+.mmc-cell.today { border: 2px solid #fff; background: rgba(255, 255, 255, 0.08); }
+.mmc-daynum { color: #ccc; text-align: right; line-height: 1.1; }
+.mmc-cell.today .mmc-daynum { color: #fff; font-weight: bold; }
+.mmc-chip {
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+	border-left: 4px solid #fff; padding-left: 4px; margin: 2px 0;
+	line-height: 1.25; color: #ddd; background: rgba(255, 255, 255, 0.05);
+}
+.mmc-more { text-align: right; }
+
+/* Week strip */
+.mmc-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.mmc-weekcol { border: 1px solid #333; padding: 4px; min-height: 160px; }
+.mmc-weekcol.today { border: 2px solid #fff; }
+.mmc-weekhead { margin-bottom: 4px; }
+
+/* Agenda */
+.mmc-agenda { margin-top: 16px; }
+.mmc-dayhead { margin-top: 8px; text-transform: uppercase; border-bottom: 1px solid #333; }
+.mmc-row { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; line-height: 1.3; }
+.mmc-dot { display: inline-block; min-width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; text-align: center; }
+.mmc-time { min-width: 80px; }
+.mmc-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mmc-now { color: #ffd54f; }
+.mmc-loc { max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Legend + errors */
+.mmc-legend { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; color: #aaa; }
+.mmc-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.mmc-errors { margin-top: 8px; color: #e57373; }
+
+.mmc-heading { margin-bottom: 6px; }
+.mmc-settings { margin-top: 14px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }  /* bottom right (2.1.0) */
+.mmc-qr svg { width: 72px; height: 72px; display: block; }
+
+/* Next 5 days (2026-11-29): rolling columns, today first */
+.mmc-days { display: grid; gap: 8px; }
+.mmc-daycol { border: 1px solid #333; padding: 6px; min-height: 260px; min-width: 0; }
+.mmc-daycol.today { border: 2px solid #fff; background: rgba(255, 255, 255, 0.08); }
+.mmc-dayhead5 { border-bottom: 1px solid #444; margin-bottom: 6px; padding-bottom: 4px; }
+.mmc-dayname { text-transform: uppercase; letter-spacing: 0.5px; }
+.mmc-item { border-left: 4px solid #fff; padding: 2px 0 2px 6px; margin: 6px 0; background: rgba(255, 255, 255, 0.05); line-height: 1.25; }
+.mmc-ititle { overflow-wrap: anywhere; }
+.mmc-item.mmc-now .mmc-ititle { font-weight: bold; }
+.mmc-free { margin-top: 6px; }
+
+/* Day layouts (2026-11-29): one day spreads its events into columns across the screen; 2-3 days and up to
+   3 upcoming days also flow into columns; 14 days are two rows of 7 with "+N more". MMM-ScreenSize (Auto fit)
+   then scales the whole page to the screen. */
+.mmc-days-wide .mmc-daycol, .mmc-days-next .mmc-daycol, .mmc-days-compact .mmc-daycol { min-height: 0; }
+.mmc-days-wide .mmc-items, .mmc-days-flow .mmc-items { column-width: 16em; column-gap: 12px; }
+.mmc-days-wide .mmc-item, .mmc-days-flow .mmc-item { break-inside: avoid; margin-top: 0; }
+.mmc-days-row2 { margin-top: 8px; }
+.mmc-upcoming { margin-top: 12px; }
+.mmc-upcoming .mmc-title { margin: 0 0 6px; }
+.mmc-iloc { overflow-wrap: anywhere; }   /* long links (e.g. video-call links) wrap inside their box */

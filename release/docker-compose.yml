@@ -1,0 +1,27 @@
+# Home Calendar 2.2.0
+services:
+  magic-calendar:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        MM_VERSION: ${MM_VERSION:-v2.38.0}
+    image: magic-calendar:latest
+    container_name: magic-calendar
+    # host networking: the settings page sees the Pi's real IP (for the on-screen QR code)
+    # and is reachable from your phone at http://<pi-ip>:8080/mmc (the calendar itself asks for the PIN)
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-America/Chicago}
+      MMC_HOSTNAME: ${MMC_HOSTNAME:-raspberrypi}
+      MMC_PUBLIC_PORT: "8080"
+    volumes:
+      - ./data:/opt/magic_mirror/modules/MMM-MultiCalendar/data
+      - ./config/config.js:/opt/magic_mirror/config/config.js:ro
+      - ./config/custom.css:/opt/magic_mirror/config/custom.css:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

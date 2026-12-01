@@ -1,0 +1,30 @@
+/* Home Calendar 2.2.0 – screen layout
+ * MagicMirror² normally draws top_left / top_center / top_right *under* the top bar. Here the top bar
+ * becomes a grid: weather | date + clock | news in one row, the calendar full width underneath.
+ * MMM-ScreenSize (auto fit) then scales the whole page to the TV.
+ */
+.region.top.bar {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	grid-template-areas: "left center right" "main main main";
+	column-gap: 40px;
+	align-items: start;
+}
+.region.top.bar > .container { grid-area: main; }
+.region.top.left,
+.region.top.center,
+.region.top.right {
+	position: static;
+	top: auto;
+	left: auto;
+	right: auto;
+	transform: none;
+	width: auto;
+}
+.region.top.left { grid-area: left; }
+.region.top.center { grid-area: center; }
+.region.top.right { grid-area: right; }
+
+/* the calendar heading's own top space gives the extra line under the weather / news row (checked
+   against the approved mockup at 3840x2160, 125% desktop scaling) */
+.region.top.bar > .container { margin-top: 0; }

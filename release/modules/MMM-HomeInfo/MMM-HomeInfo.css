@@ -1,0 +1,22 @@
+/* MMM-HomeInfo – sizes are before MMM-ScreenSize's auto fit, which scales the whole page
+   (on a 4K TV with 125% desktop scaling the page ends up about 2x these numbers). */
+.mhi { line-height: 1.15; }
+.mhi-hint { font-size: 18px; }
+
+/* weather: top left */
+.mhi-weather { text-align: left; }
+.mhi-now { display: flex; align-items: center; gap: 14px; }
+.mhi-icon svg { width: 96px; height: 96px; display: block; }
+.mhi-temp { font-weight: 300; font-size: 88px; line-height: 1; letter-spacing: -2px; }
+.mhi-cond { font-size: 30px; line-height: 1.1; }
+.mhi-sub { font-size: 23px; color: #999; margin-top: 3px; }
+.mhi-forecast { display: flex; gap: 14px; margin-top: 11px; font-size: 23px; white-space: nowrap; }
+.mhi-day b { font-weight: 400; margin-right: 5px; }
+.mhi-dayicon svg { width: 23px; height: 23px; vertical-align: -4px; margin-right: 4px; }
+
+/* news: top right */
+.mhi-news { text-align: right; max-width: 720px; margin-left: auto; }
+.mhi-label { font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: #999; }
+.mhi-headline { font-size: 32px; line-height: 1.12; margin-top: 7px; }
+.mhi-meta { font-size: 20px; color: #888; margin-top: 4px; }
+.mhi-next { font-size: 25px; line-height: 1.15; color: #aaa; margin-top: 9px; }
