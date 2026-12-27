@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# magic-calendar – manage the Home Calendar container (Home Calendar 2.2.0)
+# magic-calendar – manage the Home Calendar container (Home Calendar 2.2.1)
 MC_DIR="$HOME/magic-calendar"
 cd "$MC_DIR" 2>/dev/null || { echo "Home Calendar not found in $MC_DIR"; exit 1; }
 # use Docker directly when this user may (docker group); otherwise through sudo

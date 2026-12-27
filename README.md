@@ -77,15 +77,15 @@ The **[Setup Guide](SETUP-GUIDE.md)** takes you from a blank SD card to a workin
 find the private calendar link for each provider. The short version, on a fresh 64-bit Raspberry Pi OS:
 
 ```bash
-unzip home-calendar-2.2.0.zip && cd home-calendar-2.2.0
+unzip home-calendar-2.2.1.zip && cd home-calendar-2.2.1
 bash install.sh
 sudo reboot
 ```
 
-Already running 2.0 or 2.1? Upgrade in place. It backs up first and rolls itself back if 2.2.0 doesn't start:
+Already running 2.0, 2.1 or 2.2.0? Upgrade in place. It backs up first and rolls itself back if 2.2.1 doesn't start:
 
 ```bash
-cd home-calendar-2.2.0 && bash upgrade.sh --reload-screen
+cd home-calendar-2.2.1 && bash upgrade.sh --reload-screen
 ```
 
 ## How it fits together
@@ -108,7 +108,7 @@ MagicMirror² is pinned to a tested release, so a rebuild can't drag in an upstr
 ```
 README.md            you're reading it
 SETUP-GUIDE.md       the full walk-through
-release/             Home Calendar 2.2.0: installer, upgrader, Docker files and the four modules
+release/             Home Calendar 2.2.1: installer, upgrader, Docker files and the four modules
 tools/               security-test.py (checks a built image), build-guide-pdf.py (prints the guide)
 screenshots/         sample data only; never a picture of a real calendar
 ```

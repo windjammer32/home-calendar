@@ -1,4 +1,4 @@
-# Home Calendar 2.2.0 – Setup Guide
+# Home Calendar 2.2.1 – Setup Guide
 
 This guide takes a blank Raspberry Pi to a wall calendar on your TV. The calendar shows your Gmail, Yahoo,
 Outlook and iCloud calendars together, with the weather and local news across the top, and you manage it all
@@ -49,7 +49,7 @@ Once it's set up, the Pi does three things by itself every time it powers on:
 | USB keyboard and mouse | You only need them during setup. |
 | Internet (Wi-Fi or Ethernet) | The installer downloads about 1 GB. |
 | A computer with an SD card reader | To put Raspberry Pi OS on the card. |
-| `home-calendar-2.2.0.zip` | The Home Calendar package. |
+| `home-calendar-2.2.1.zip` | The Home Calendar package. |
 
 **How to run the commands in this guide.** Use the Pi's **Terminal** app: click the black icon on the top bar,
 or press **Ctrl + Alt + T**. Type or paste each command, then press **Enter**. To paste in Terminal, press
@@ -132,7 +132,7 @@ Use either option.
 
 **Option A – USB stick**
 
-1. Copy `home-calendar-2.2.0.zip` onto a USB stick.
+1. Copy `home-calendar-2.2.1.zip` onto a USB stick.
 2. Plug the stick into the Pi. When the file manager opens, drag the zip into the **Downloads** folder.
 
 **Option B – Over the network (if you turned on SSH in Step 1)**
@@ -141,7 +141,7 @@ Open a terminal on a Mac or Linux computer, or PowerShell on Windows, in the fol
 using your own username instead of `you`:
 
 ```bash
-scp home-calendar-2.2.0.zip you@calendar.local:~/Downloads/
+scp home-calendar-2.2.1.zip you@calendar.local:~/Downloads/
 ```
 
 Type `yes` if it asks whether to trust the Pi, then enter your Pi password.
@@ -150,8 +150,8 @@ Type `yes` if it asks whether to trust the Pi, then enter your Pi password.
 
 ```bash
 cd ~/Downloads
-unzip -o home-calendar-2.2.0.zip
-cd home-calendar-2.2.0
+unzip -o home-calendar-2.2.1.zip
+cd home-calendar-2.2.1
 ls
 ```
 
@@ -179,7 +179,7 @@ on a Pi 5. Each stage starts with a coloured `==>` line:
 |---|---|---|
 | Installing system packages | Small helper tools, including the QR code maker and `calendar.local` name support | 1–2 min |
 | Installing Docker | The container system the calendar runs in. It's skipped if Docker is already installed. | 2–4 min |
-| Copying Home Calendar 2.2.0 to ~/magic-calendar | Copies the package into your home folder. This copy is the one that runs. | seconds |
+| Copying Home Calendar 2.2.1 to ~/magic-calendar | Copies the package into your home folder. This copy is the one that runs. | seconds |
 | Building the Docker image | Downloads MagicMirror² v2.38.0 and builds the calendar, weather and news modules | 5–15 min |
 | Waiting for the calendar to start | Prints dots, then ✓ | under 1 min |
 | Installing the 'magic-calendar' command | Adds the command you'll use in Step 8 | seconds |
@@ -447,24 +447,24 @@ Upgrades and reinstalls never touch the `data` folder.
 
 If the Pi already runs Magic Calendar 2.0 or later, you don't need to start again. **If you're on 2.1.0 or
 earlier, please do upgrade:** those versions let any device on your network download the data folder, which
-holds your calendar links. Copy `home-calendar-2.2.0.zip`
+holds your calendar links. Copy `home-calendar-2.2.1.zip`
 to the Pi (Step 3), then run:
 
 ```bash
 cd ~/Downloads
-unzip -o home-calendar-2.2.0.zip
-cd home-calendar-2.2.0
+unzip -o home-calendar-2.2.1.zip
+cd home-calendar-2.2.1
 bash upgrade.sh --reload-screen
 ```
 
 - **No password needed.** It takes 5–15 minutes on a Pi 4.
 - **Everything is kept:** your calendars, PIN, screen size and settings.
-- **It makes a backup before it changes anything,** called `~/magic-calendar-backup-<date>-pre-2.2.0.tar.gz`.
+- **It makes a backup before it changes anything,** called `~/magic-calendar-backup-<date>-pre-2.2.1.tar.gz`.
 - **It undoes itself on failure.** If the new version doesn't start, it puts the old version back automatically.
 - **At the end,** it may print one optional command, starting with `sudo`, that adds the new
   `magic-calendar version` command. Copy and run it if you'd like that.
 
-After a 2.2.0 upgrade, phones and laptops will see the new sign-in page the first time they open the calendar.
+After an upgrade from 2.1 or older, phones and laptops will see the new sign-in page the first time they open the calendar.
 The TV carries on as before. If you came from 2.0, add the weather and news from your phone
 ([Step 7](#weather--news)).
 
@@ -520,6 +520,7 @@ to work. I built it in stages, and each one ran on a test setup before it went a
 | 2026-11-29 | Day layouts | Today only, 2, 3, 5, 7 or 14 days, a month, or a list, plus "upcoming days" underneath. |
 | 2026-11-30 | **Home Calendar 2.1.0** | Weather and local news across the top, a cleaner layout, and one tidy package: MagicMirror² pinned to a tested release, all modules built in, and an `upgrade.sh` that backs up first and rolls itself back if anything goes wrong. Renamed Home Calendar. |
 | 2026-12-01 | **Home Calendar 2.2.0** | A security release. I found that MagicMirror² serves its modules folder as plain files, and the calendar's data folder lived inside it, so any device on the network could download the calendar links. 2.2.0 closes that, puts a PIN in front of the calendar view on every device except the TV, locks out PIN guessers, and keeps saved calendar passwords on the Pi. There's a 41-check test script to keep it that way. |
+| 2026-12-26 | **Home Calendar 2.2.1** | One fix. If a single date of a repeating evening event was moved, the calendar kept showing it at the old time. It now shows at the new one. |
 
 **Built on:** [MagicMirror²](https://magicmirror.builders) (the open-source display framework, used unchanged),
 [Open-Meteo](https://open-meteo.com) (free weather data), Docker and Raspberry Pi OS.

@@ -1,4 +1,4 @@
-/* Home Calendar 2.2.0 – screen layout
+/* Home Calendar 2.2.1 – screen layout
  * MagicMirror² normally draws top_left / top_center / top_right *under* the top bar. Here the top bar
  * becomes a grid: weather | date + clock | news in one row, the calendar full width underneath.
  * MMM-ScreenSize (auto fit) then scales the whole page to the TV.

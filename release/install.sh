@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  Home Calendar 2.2.0 – one-step installer for Raspberry Pi 4 or 5 (64-bit Raspberry Pi OS / Debian)
+#  Home Calendar 2.2.1 – one-step installer for Raspberry Pi 4 or 5 (64-bit Raspberry Pi OS / Debian)
 #  Docker + MagicMirror² + multi-account calendar + weather + local news + phone settings page + kiosk
 #
 #  Usage:   bash install.sh [--no-kiosk] [--dir /path] [--mm-version v2.xx.x]

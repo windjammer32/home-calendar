@@ -1,11 +1,11 @@
-# Home Calendar 2.2.0 – MagicMirror² (server mode) + MMM-MultiCalendar + MMM-ScreenSize + MMM-HomeInfo + MMM-HomeGate
+# Home Calendar 2.2.1 – MagicMirror² (server mode) + MMM-MultiCalendar + MMM-ScreenSize + MMM-HomeInfo + MMM-HomeGate
 # Built on the Pi (linux/arm64). The screen is drawn by Chromium on the host in kiosk mode,
 # pointed at http://localhost:8080 (MMM-HomeGate; MagicMirror² itself is on 127.0.0.1:8081) – no Electron/GPU inside the container.
 FROM node:22-bookworm-slim
 
-# MagicMirror² release, pinned: the 2.2.0 layout and modules are tested against v2.38.0.
+# MagicMirror² release, pinned: the 2.2.1 layout and modules are tested against v2.38.0.
 ARG MM_VERSION=v2.38.0
-ARG HC_VERSION=2.2.0
+ARG HC_VERSION=2.2.1
 LABEL org.opencontainers.image.title="Home Calendar" \
       org.opencontainers.image.version="${HC_VERSION}" \
       io.homecalendar.magicmirror="${MM_VERSION}"

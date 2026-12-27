@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Security test for a Home Calendar image, run on a PC with Docker (never on the Pi).
 
-    tools/security-test.py <image>                 e.g. hc-test:2.2.0
+    tools/security-test.py <image>                 e.g. hc-test:2.2.1
     tools/security-test.py <image> --exposure-only check only that data/ can't be downloaded
 
 The container runs with a throwaway data folder and is published on 127.0.0.1 only. Requests from

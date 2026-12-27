@@ -1,4 +1,4 @@
-/* MagicMirror² config – Home Calendar 2.2.0 (Docker)
+/* MagicMirror² config – Home Calendar 2.2.1 (Docker)
  * Calendars, layout, weather and news are set from your phone:  http://<pi-ip>:8080/mmc
  * Settings saved there override the defaults below.
  * After editing THIS file:  magic-calendar restart

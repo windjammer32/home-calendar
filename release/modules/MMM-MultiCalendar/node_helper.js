@@ -180,14 +180,16 @@ module.exports = NodeHelper.create({
 			};
 
 			if (ev.rrule) {
-				const exdates = new Set(Object.values(ev.exdate || {}).map((d) => new Date(d).toISOString().slice(0, 10)));
-				const overrides = ev.recurrences || {};
+				// match removed and moved dates by the local day: in UTC an evening event is already on the next day
+				const localDay = (x) => new Date(x).toDateString();
+				const exdates = new Set(Object.values(ev.exdate || {}).map(localDay));
+				const overrides = new Map(Object.values(ev.recurrences || {}).map((o) => [localDay(o.recurrenceid), o]));
 				for (let d of ev.rrule.between(new Date(rangeStart.getTime() - duration), rangeEnd, true)) {
 					// rrule returns all-day items as UTC midnight; convert to local midnight
 					if (allDay) d = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-					const dayKey = d.toISOString().slice(0, 10);
+					const dayKey = localDay(d);
 					if (exdates.has(dayKey)) continue;
-					const ov = overrides[dayKey];
+					const ov = overrides.get(dayKey);
 					if (ov) {
 						if (String(ov.status || "").toUpperCase() === "CANCELLED") continue;
 						const os = new Date(ov.start);

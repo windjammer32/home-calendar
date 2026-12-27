@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1 – 2026-12-26
+**Fixed**
+- **A moved date of a repeating evening event now shows at its new time.** When one date of a repeating event
+  from 6 PM on (7 PM in summer, US Central; the hour depends on your time zone) was moved, the calendar kept
+  showing it at the old time and left out the new one. All-day and daytime events were not affected.
+
 ## 2.2.0 – 2026-12-01
 **Security**
 - **The calendar view now asks for the PIN on phones, tablets and laptops.** A sign-in page at `/mmc/login`

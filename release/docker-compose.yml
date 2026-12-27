@@ -1,4 +1,4 @@
-# Home Calendar 2.2.0
+# Home Calendar 2.2.1
 services:
   magic-calendar:
     build:
